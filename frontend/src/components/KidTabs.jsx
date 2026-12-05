@@ -15,10 +15,9 @@ function TabIcon({ src, size = 24 }) {
   return <span className="hk-tab__svg" style={{ width: size, height: size, WebkitMaskImage: mask, maskImage: mask }} />;
 }
 
-// Kid tab bar, shared by Home and Wallet. Ask Bao and Stars aren't built yet (they look like the Figma tabs): tapping them opens a friendly "being built" card.
+// Kid tab bar, shared by Home, Wallet and the Stars pages. Ask Bao isn't built yet (it looks like the Figma tab): tapping it opens a friendly "being built" card.
 const SOON = {
   bao: { thing: "bubble", title: "Ask Bao is coming soon!", text: "Bao is still learning to chat. Check back soon!" },
-  stars: { thing: "star", title: "Stars are being built!", text: "Bao is hard at work on them. Check back soon!" },
 };
 
 export default function KidTabs({ active }) {
@@ -36,10 +35,9 @@ export default function KidTabs({ active }) {
       <TransitionLink to="/kid/snap" kind="tab" className="hk-tab hk-tab--snap">
         <span className="hk-tab__icon"><TabIcon src={cameraIcon} size={28} /></span>Snap
       </TransitionLink>
-      <button type="button" className="hk-tab" aria-haspopup="dialog" aria-label="Stars, coming soon" onClick={() => setSoon(SOON.stars)}>
-        <span className="hk-tab__icon"><TabIcon src={starIcon} /></span>
-        Stars
-      </button>
+      <TransitionLink to="/kid/stars" kind="tab" {...tab("stars")}>
+        <span className="hk-tab__icon"><TabIcon src={starIcon} /></span>Stars
+      </TransitionLink>
       <TransitionLink to="/kid/wallet" kind="tab" {...tab("wallet")}>
         <span className="hk-tab__icon"><TabIcon src={walletIcon} /></span>Wallet
       </TransitionLink>

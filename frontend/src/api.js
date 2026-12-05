@@ -208,3 +208,24 @@ export const getFoodRules = (token, childId) => request(`/children/${childId}/fo
 // rules = { noFried?: boolean, noSugary?: boolean } -> { noFried, noSugary }
 export const setFoodRules = (token, childId, rules) =>
   request(`/children/${childId}/food-rules`, { method: "PUT", body: rules, token });
+
+// Stars rewards (Leslie, CB69-76..84). Kid side:
+export const getMyStars = (token) => request("/stars/me", { token });
+export const getStarShop = (token) => request("/stars/shop", { token });
+export const buyStarItem = (token, key) => request(`/stars/shop/${encodeURIComponent(key)}`, { method: "POST", token });
+export const wearStarItem = (token, slot, key) => request("/stars/avatar", { method: "PUT", body: { slot, key }, token });
+export const getStarRewards = (token) => request("/stars/rewards", { token });
+export const askStarTreat = (token, treatId) => request(`/stars/treats/${encodeURIComponent(treatId)}/ask`, { method: "POST", token });
+export const shareStars = (token, stars) => request("/stars/share", { method: "POST", body: { stars }, token });
+export const askBirthdayTreat = (token, key) => request("/stars/birthday", { method: "POST", body: { key }, token });
+// parent side:
+export const getKidStars = (token, childId) => request(`/children/${childId}/stars`, { token });
+export const saveStarRules = (token, childId, changes) =>
+  request(`/children/${childId}/star-rules`, { method: "PUT", body: changes, token });
+export const addStarTreat = (token, childId, treat) =>
+  request(`/children/${childId}/star-treats`, { method: "POST", body: treat, token });
+export const removeStarTreat = (token, childId, treatId) =>
+  request(`/children/${childId}/star-treats/${encodeURIComponent(treatId)}`, { method: "DELETE", token });
+export const getStarTreatsPending = (token) => request("/star-treats/pending", { token });
+export const decideStarTreat = (token, requestId, decision) =>
+  request(`/star-treats/${encodeURIComponent(requestId)}`, { method: "PUT", body: { decision }, token });

@@ -28,6 +28,10 @@ import Snap from "./pages/Snap.jsx";
 import DishPics from "./pages/DishPics.jsx";
 import HawkerLogin from "./pages/HawkerLogin.jsx";
 import HawkerHome from "./pages/HawkerHome.jsx";
+import KidStars, { KidStarQuests } from "./pages/KidStars.jsx";
+import KidStarShop, { KidBaoRoom } from "./pages/KidStarShop.jsx";
+import KidStarRewards from "./pages/KidStarRewards.jsx";
+import ParentStars, { ParentStarRules } from "./pages/ParentStars.jsx";
 
 // UI guard only; the API checks the token's role on every request
 function RequireRole({ role, children }) {
@@ -71,6 +75,13 @@ export default function App() {
       <Route path="/kid/stalls/:stallId" element={<RequireRole role="child"><StallMenu /></RequireRole>} />
       <Route path="/kid/dishes/:itemId" element={<RequireRole role="child"><FoodDetail /></RequireRole>} />
       <Route path="/kid/tray" element={<RequireRole role="child"><Tray /></RequireRole>} />
+      <Route path="/kid/stars" element={<RequireRole role="child"><KidStars /></RequireRole>} />
+      <Route path="/kid/stars/quests" element={<RequireRole role="child"><KidStarQuests /></RequireRole>} />
+      <Route path="/kid/stars/shop" element={<RequireRole role="child"><KidStarShop /></RequireRole>} />
+      <Route path="/kid/stars/room" element={<RequireRole role="child"><KidBaoRoom /></RequireRole>} />
+      <Route path="/kid/stars/rewards" element={<RequireRole role="child"><KidStarRewards /></RequireRole>} />
+      <Route path="/parent/stars" element={<RequireRole role="parent"><ParentStars /></RequireRole>} />
+      <Route path="/parent/stars/rules" element={<RequireRole role="parent"><ParentStarRules /></RequireRole>} />
       <Route path="*" element={<Navigate to="/" replace />} />
       <Route path="/kid/dishes/:itemId/pics" element={<RequireRole role = "child"><DishPics/></RequireRole>} />
     </Routes>
