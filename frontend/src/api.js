@@ -35,7 +35,7 @@ async function request(path, { method = "GET", body, token } = {}) {
   const s = getSession();
   if (res.status === 401 && token && s) {
     clearSession();
-    window.location.replace(s.role === "child" ? "/kid/login" : "/parent/login");
+    window.location.replace({ child: "/kid/login", stall_owner: "/hawker/login" }[s.role] || "/parent/login");
   }
   if (!res.ok) throw new ApiError(res.status, data.error || "Something went wrong. Please try again.", data);
   return data;
@@ -51,6 +51,10 @@ export const childLogin = (username, pin) =>
 // (colour is sent but not saved yet: no column for it)
 export const parentLogin = (email, password) =>
   request("/auth/parent-login", { method: "POST", body: { email, password } });
+
+// Live in the backend: { email, password } -> { token, hawker: { id, name, email } } (token role is stall_owner)
+export const hawkerLogin = (email, password) =>
+  request("/auth/hawker-login", { method: "POST", body: { email, password } });
 
 export const parentSignup = (form) =>
   request("/auth/parent-signup", { method: "POST", body: form });

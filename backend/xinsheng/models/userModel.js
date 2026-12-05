@@ -25,6 +25,17 @@ async function findActiveParentByEmail(email) {
   return rows[0];
 }
 
+// active stall owner (hawker) by email, any letter case
+async function findActiveStallOwnerByEmail(email) {
+  const { rows } = await pool.query(
+    `SELECT user_id, display_name, email, password_hash
+       FROM users
+      WHERE role = 'stall_owner' AND is_active AND LOWER(email) = LOWER($1)`,
+    [email]
+  );
+  return rows[0];
+}
+
 // new parent account (used by Leroy's parent sign up); email must be unique
 async function createParent(name, email, phone, passwordHash) {
   const { rows } = await pool.query(
@@ -73,6 +84,6 @@ async function getLockedChildIds(childIds) {
 }
 
 module.exports = {
-  findActiveChildByUsername, findActiveParentByEmail, createParent, updatePasswordHash,
+  findActiveChildByUsername, findActiveParentByEmail, findActiveStallOwnerByEmail, createParent, updatePasswordHash,
   recordWrongPin, clearPinTries, getLockedChildIds,
 };

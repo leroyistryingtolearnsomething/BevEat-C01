@@ -1,0 +1,35 @@
+/* Hawker (stall owner) theme: the parent app's liquid glass, recoloured to indigo so the three
+   apps are told apart at a glance (kid = cream + sun, parent = green, hawker = indigo).
+   Loaded after glass.css; only touches `.hawker`. */
+
+.hawker {
+  --p-green: #4b3fb8;
+  --p-green-dark: #3d2fa3;
+  --p-mint: #e8e4fb;
+  --p-ink: #262050;
+  --p-muted: #5b5778;
+  --p-line: #e1dcf5;
+  --p-bg: #faf8fd;
+}
+
+body:has(.hawker) {
+  background:
+    radial-gradient(60% 40% at 10% 0%, #d9ccff 0%, transparent 70%),
+    radial-gradient(55% 40% at 100% 20%, #c9d6ff 0%, transparent 70%),
+    radial-gradient(70% 45% at 0% 100%, #ffd9df 0%, transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, #ffe3d0 0%, transparent 70%),
+    #f3effb;
+  background-attachment: fixed;
+}
+
+.parent.hawker :is(.today, .btn--primary) {
+  background: linear-gradient(145deg, rgb(117 102 232 / 0.9), rgb(61 47 163 / 0.94));
+  box-shadow: 0 10px 30px rgb(61 47 163 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.12);
+}
+.parent.hawker .btn--primary:not(:disabled):active { background: linear-gradient(145deg, rgb(100 86 220 / 0.95), rgb(52 40 145 / 0.95)); }
+.parent.hawker .btn--outline { border-color: rgb(75 63 184 / 0.5); }
+.parent.hawker :is(.card, .btn--secondary, .btn--outline, .input, .back) { box-shadow: 0 8px 28px rgb(38 32 80 / 0.12), inset 1.5px 1.5px 0 rgb(255 255 255 / 0.95), inset -1px -1px 0 rgb(255 255 255 / 0.35); }
+
+/* Welcome page choice for stall owners */
+.choice--hawker { background: #4b3fb8; color: #fff; box-shadow: 0 6px 16px rgb(75 63 184 / 0.25); }
+.choice--hawker .choice__text span { color: #e8e4fb; }

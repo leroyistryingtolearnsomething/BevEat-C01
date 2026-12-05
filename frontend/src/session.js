@@ -1,4 +1,4 @@
-// Logged-in user, kept in localStorage: { token, role: "parent" | "child", name }
+// Logged-in user, kept in localStorage: { token, role: "parent" | "child" | "stall_owner", name }
 const KEY = "kiddyeats.session";
 
 // login token is a JWT, the "exp" in the middle part is when it runs out (8h for kids)
@@ -35,4 +35,4 @@ export function clearSession() {
   localStorage.removeItem(KEY);
 }
 
-export const homeFor = (role) => (role === "child" ? "/kid/home" : "/parent/home");
+export const homeFor = (role) => ({ child: "/kid/home", stall_owner: "/hawker/home" }[role] || "/parent/home");

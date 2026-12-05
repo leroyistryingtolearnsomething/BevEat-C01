@@ -20,6 +20,7 @@ Start the backend too (`cd backend && npm run dev`), or every log in will say so
 | `/` | Welcome: "Who's using KiddyEats?" | logged out |
 | `/parent/login`, `/parent/signup` | Parent log in and sign up | logged out |
 | `/kid/login` | Kid log in (nickname + code keypad) | logged out |
+| `/hawker/login`, `/hawker/home` | Hawker (stall owner) log in, then today's stall orders | logged out, stall owner |
 | `/parent/home` | Home: food money left, wallet, alerts, Ask Mum requests | parent |
 | `/parent/add-child` | Add a child (name, login name, 4-digit code, daily limit, allergies) | parent |
 | `/parent/allergies` | Allergies, custom allergies and Mum's rules | parent |

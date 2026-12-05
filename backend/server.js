@@ -15,6 +15,9 @@ app.use("/api", require("./xinsheng/routes/childAuthRoutes"));
 // parent log in
 app.use("/api", require("./leroy/routes/parentAuthRoutes"));
 
+// hawker (stall owner) log in
+app.use("/api", require("./leroy/routes/hawkerAuthRoutes"));
+
 // parent adds a kid
 app.use("/api", require("./leroy/routes/childRoutes"));
 
