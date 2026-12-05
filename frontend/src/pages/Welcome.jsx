@@ -32,6 +32,14 @@ export default function Welcome() {
           </span>
           <Icon name="chevronRight" />
         </Link>
+        <Link to="/hawker/login" className="choice choice--hawker">
+          <span className="choice__icon"><Bao size={56} chef /></span>
+          <span className="choice__text">
+            <strong>I run a stall</strong>
+            <span>See orders and hand food over with the pickup code</span>
+          </span>
+          <Icon name="chevronRight" />
+        </Link>
       </section>
 
       <p className="welcome__signup">

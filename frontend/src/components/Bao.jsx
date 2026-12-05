@@ -1,11 +1,14 @@
 // KiddyEats mascot, same artwork as Logo/Bao in Figma. Decorative unless given a label.
 // `elder` is the grown-up Bao (the parent side): a moustache and no blush.
-export default function Bao({ size = 90, label, elder = false }) {
+// `chef` is the hawker Bao (the stall side): a chef's hat on the same happy face.
+export default function Bao({ size = 90, label, elder = false, chef = false }) {
+  // the hat needs room above the bun, so the chef's canvas is taller
+  const top = chef ? -12 : 0;
   return (
     <svg
       width={size}
-      height={(size * 84) / 90}
-      viewBox="0 0 90 84"
+      height={(size * (84 - top)) / 90}
+      viewBox={`0 ${top} 90 ${84 - top}`}
       fill="none"
       role={label ? "img" : undefined}
       aria-label={label}
@@ -26,6 +29,13 @@ export default function Bao({ size = 90, label, elder = false }) {
         <>
           <ellipse cx="24" cy="60" rx="6" ry="3.75" fill="#FF9EC4" />
           <ellipse cx="66" cy="60" rx="6" ry="3.75" fill="#FF9EC4" />
+        </>
+      )}
+      {chef && (
+        <>
+          <path d="M28 24C20 24 17 12 26 9C27 1 38 -3 45 2C52 -3 63 1 64 9C73 12 70 24 62 24Z" fill="#fff" stroke="#1F2041" strokeWidth="3.5" strokeLinejoin="round" />
+          <path d="M28 24H62" stroke="#1F2041" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M38 24V12M52 24V12" stroke="#1F2041" strokeWidth="2.5" strokeLinecap="round" />
         </>
       )}
     </svg>

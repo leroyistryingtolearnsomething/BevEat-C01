@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import "./styles.css";
 import "./macros.css";
 import "./glass.css";
+import "./hawker.css";
 import "./kidOrderDone.css";
 import "./kidMotion.css";
 import "./uxMotion.css";

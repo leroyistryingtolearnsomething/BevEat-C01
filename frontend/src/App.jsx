@@ -26,6 +26,8 @@ import ParentOrders from "./pages/ParentOrders.jsx";
 import ReadyPing from "./components/ReadyPing.jsx";
 import Snap from "./pages/Snap.jsx";
 import DishPics from "./pages/DishPics.jsx";
+import HawkerLogin from "./pages/HawkerLogin.jsx";
+import HawkerHome from "./pages/HawkerHome.jsx";
 
 // UI guard only; the API checks the token's role on every request
 function RequireRole({ role, children }) {
@@ -47,7 +49,9 @@ export default function App() {
       <Route path="/parent/login" element={<LoggedOutOnly><ParentLogin /></LoggedOutOnly>} />
       <Route path="/parent/signup" element={<LoggedOutOnly><SignUp /></LoggedOutOnly>} />
       <Route path="/kid/login" element={<LoggedOutOnly><KidLogin /></LoggedOutOnly>} />
-      <Route path="/parent/add-child" element={<RequireRole role="parent"><AddChild /></RequireRole>} />
+      <Route path="/hawker/login" element={<LoggedOutOnly><HawkerLogin /></LoggedOutOnly>} />
+      <Route path="/hawker/home" element={<RequireRole role="stall_owner"><HawkerHome /></RequireRole>} />
+      <Route path="/parent/add-child"element={<RequireRole role="parent"><AddChild /></RequireRole>} />
       <Route path="/parent/home" element={<RequireRole role="parent"><ParentHome /></RequireRole>} />
       <Route path="/parent/allergies" element={<RequireRole role="parent"><ParentAllergies /></RequireRole>} />
       <Route path="/parent/limit" element={<RequireRole role="parent"><ParentLimit /></RequireRole>} />

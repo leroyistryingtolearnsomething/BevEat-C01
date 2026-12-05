@@ -20,6 +20,7 @@ npm test                 # runs the child login checks against a fake DB (no Sup
 | POST | `/api/auth/child-login` | anyone | `{ username, pin }` | `{ token, child: { id, username, displayName, avatarEmoji } }`, `404` unknown nickname, `401 { attemptsLeft }` wrong PIN, `423 { lockSeconds }` after 5 wrong PINs (locked 15 min or until the parent sets a new PIN) |
 | POST | `/api/auth/parent-signup` | anyone | `{ name, mobile: "+6581234567", email, password }` (8+ chars with a number) | `201 { token, parent: { id, name, email } }`, `409` if the email is taken |
 | POST | `/api/auth/parent-login` | anyone | `{ email, password }` | `{ token, parent: { id, name, email } }` |
+| POST | `/api/auth/hawker-login` | anyone | `{ email, password }` | `{ token, hawker: { id, name, email } }`, token role is `stall_owner`, `401` for a wrong email, wrong password or a non stall-owner account |
 | PUT | `/api/children/:childId/pin` | parent of that child | `{ pin }` (4 to 6 digits) | `{ message }`, also unlocks a locked kid |
 | GET | `/api/children/alerts` | parent | | `{ alerts: [{ childId, name, type, message }] }`, type is `low_wallet` (wallet under today's limit), `near_limit` (80%+ of today's limit spent), `limit_reached` or `pin_locked` |
 | GET | `/api/children/:childId/spending?period=week` | parent of that child | (`week` = last 7 days, `month` = last 30) | `{ childId, name, period, from, to, total, totalLimit, averagePerDay, daysOverLimit, days: [{ date, day, spent, limit, overLimit }] }` (limit = what that day's limit was, from `child_limit_history`) |
