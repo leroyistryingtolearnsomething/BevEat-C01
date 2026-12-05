@@ -58,6 +58,9 @@ app.use("/api", require("./leslie/routes/macrosRoutes"));
 // parent's own allergy words for a kid (custom allergies)
 app.use("/api", require("./leslie/routes/customAllergyRoutes"));
 
+// Stars rewards: earn, spend, Mum's star rules + treats (CB69-76..84)
+app.use("/api", require("./leslie/routes/starsRoutes"));
+
 // error handler
 app.use((err, req, res, next) => {
   console.error(err);

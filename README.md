@@ -26,12 +26,14 @@ You can also sign up as a new parent and add your own child.
 - Block allergens (including custom ones) and foods with Mum's rules, such as no fried food or no sugary drinks, and lock single dishes from the Menu tab.
 - Approve or decline Ask Mum requests when a kid asks for a locked dish.
 - See spending, orders and the macros (protein, carbs, fats, fibre, sodium) of what the child ate, plus alerts for low wallet balance.
+- Set star rules (what earns stars, weekly cap, daily quests, birthday treat), add real treats and approve the child's treat requests.
 
 **Kids**
 - Browse stalls and a menu that hides everything unsafe for them, with community-voted dish photos.
 - Build a tray, see how much food money is left today, and slide to pay.
 - Follow the order in the live queue and collect it with a pickup code.
 - Take and upload a photo of a dish, checked by AI before it is shared.
+- Earn stars for healthy picks, daily and weekly food quests, Veggie Passport stamps and streaks, then spend them on Bao's outfits, stickers, Mum-approved treats or Share-a-Meal.
 
 The rules (limit, allergies, locked foods) are enforced by the server before any payment goes through.
 

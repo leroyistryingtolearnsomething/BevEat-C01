@@ -4,6 +4,7 @@ import { clearSession, getSession } from "../session.js";
 import { KidSwitcher, ParentTabs, money, useKids } from "../components/ParentShell.jsx";
 import ParentAlerts from "../components/ParentAlerts.jsx";
 import ParentOrdersCard from "../components/ParentOrdersCard.jsx";
+import StarsHomeLink from "../components/StarsHomeLink.jsx";
 import { AskMumBell, AskMumPings, useAskMumPending } from "../components/AskMum.jsx";
 import Icon from "../components/Icon.jsx";
 import TransitionLink from "../components/TransitionLink.jsx";
@@ -57,6 +58,7 @@ export default function ParentHome() {
             <span>{kid.name}'s food and nutrients</span>
             <span aria-hidden="true">›</span>
           </TransitionLink>
+          <StarsHomeLink token={token} kid={kid} />
 
           <div className="seg" role="group" aria-label="Show">
             {[["allergies", "Allergies"], ["limit", "Daily limit"]].map(([key, label]) => (
