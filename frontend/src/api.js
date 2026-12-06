@@ -229,3 +229,6 @@ export const removeStarTreat = (token, childId, treatId) =>
 export const getStarTreatsPending = (token) => request("/star-treats/pending", { token });
 export const decideStarTreat = (token, requestId, decision) =>
   request(`/star-treats/${encodeURIComponent(requestId)}`, { method: "PUT", body: { decision }, token });
+
+// kid home "Order again": dishes the kid had in the last 7 days (Xin Sheng)
+export const getRecentDishes = (token) => request("/me/recent-dishes", { token });

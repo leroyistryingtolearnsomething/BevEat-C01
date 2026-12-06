@@ -1,0 +1,4 @@
+/* kid home: Order again (Xin Sheng). uses the yummiest pics row (.hk-pics__row) for the cards */
+.kd-row { display: flex; flex-direction: column; gap: 12px; }
+.kd-row h2 { font-size: 19px; font-weight: 600; }
+.kd-times { margin-top: 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--k-muted); }
