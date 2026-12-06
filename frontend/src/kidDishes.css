@@ -20,3 +20,15 @@
 }
 .kd-surprise__btn:disabled { opacity: 0.7; cursor: default; }
 .kd-surprise__msg { text-align: center; font-size: 14px; font-weight: 600; color: var(--k-muted); }
+
+/* pickup page: rate my lunch */
+.kd-rate { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0; }
+.kd-rate__q { font-size: 17px; font-weight: 700; }
+.kd-rate__btns { display: flex; gap: 10px; }
+.kd-rate__btn {
+  padding: 10px 16px; border: 2px solid var(--k-soft); border-radius: 999px; background: transparent;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.kd-rate__btn--on { border-color: #3cb88a; background: #e3f7ee; }
+.kd-rate__thanks { font-size: 13px; font-weight: 600; color: var(--k-muted); }
+.kd-yummy { color: #2e9b72; }

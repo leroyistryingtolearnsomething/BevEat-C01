@@ -67,3 +67,12 @@ CREATE TABLE public.child_wallet_alerts (
   alert_below numeric(6,2) NOT NULL CHECK (alert_below BETWEEN 1 AND 100)
 );
 ALTER TABLE public.child_wallet_alerts ENABLE ROW LEVEL SECURITY;
+
+-- added 6 Dec: kid rates their lunch after they get it (👍 yummy / 👎 not really), one rating per order
+CREATE TABLE public.order_ratings (
+  order_id  integer PRIMARY KEY REFERENCES public.orders(order_id) ON DELETE CASCADE,
+  child_id  integer NOT NULL REFERENCES public.child_profiles(child_id) ON DELETE CASCADE,
+  yummy     boolean NOT NULL,
+  rated_at  timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.order_ratings ENABLE ROW LEVEL SECURITY;

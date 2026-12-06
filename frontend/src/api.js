@@ -236,3 +236,6 @@ export const getRecentDishes = (token) => request("/me/recent-dishes", { token }
 export const getDishCards = (token, ids) => request(`/me/dish-cards?ids=${ids.join(",")}`, { token });
 // kid home "Surprise me": a random safe dish the kid can pay for, in the picked centre
 export const getSurprise = (token, centre) => request(`/me/surprise${centre ? `?centre=${centre}` : ""}`, { token });
+// rate my lunch: 👍 / 👎 after the kid has the food
+export const getOrderRating = (token, orderId) => request(`/orders/${orderId}/rating`, { token });
+export const rateOrder = (token, orderId, yummy) => request(`/orders/${orderId}/rating`, { method: "PUT", body: { yummy }, token });

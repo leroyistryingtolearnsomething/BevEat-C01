@@ -1,5 +1,6 @@
 // Kid home "Order again" + "My favourites" + "Surprise me": dishes shown as the same dish cards as the menu
 const KidDishes = require("../models/kidDishesModel");
+const Rating = require("../models/ratingModel");
 const Menu = require("../../raghav/models/menuModel");
 const { loadChildContext, buildDishCards } = require("../../raghav/services/menuService");
 
@@ -23,9 +24,15 @@ async function cardsFor(childId, itemIds) {
 // GET /api/me/recent-dishes
 async function getRecentDishes(req, res, next) {
   try {
-    const recent = await KidDishes.getRecentItems(req.user.id, RECENT_DAYS, RECENT_MAX);
+    const [recent, yummyIds] = await Promise.all([
+      KidDishes.getRecentItems(req.user.id, RECENT_DAYS, RECENT_MAX),
+      Rating.getYummyItemIds(req.user.id),
+    ]);
     const times = new Map(recent.map((r) => [r.item_id, r.times]));
-    const dishes = (await cardsFor(req.user.id, recent.map((r) => r.item_id))).map((d) => ({ ...d, timesOrdered: times.get(d.id) }));
+    const yummy = new Set(yummyIds);
+    const dishes = (await cardsFor(req.user.id, recent.map((r) => r.item_id)))
+      .map((d) => ({ ...d, timesOrdered: times.get(d.id), yummy: yummy.has(d.id) }))
+      .sort((a, b) => b.yummy - a.yummy); // 👍 dishes first, otherwise newest first (sort keeps the order)
     res.json({ dishes });
   } catch (err) {
     next(err);

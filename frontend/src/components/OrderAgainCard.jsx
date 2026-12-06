@@ -21,7 +21,10 @@ export default function OrderAgainCard({ token }) {
         {dishes.map((d) => (
           <div key={d.id} className="hk-pics__card">
             <DishCard dish={d} />
-            <p className="kd-times">{d.timesOrdered === 1 ? "Had it once" : `Had it ${d.timesOrdered} times`} this week</p>
+            <p className="kd-times">
+              {d.yummy && <span className="kd-yummy">👍 Yummy · </span>}
+              {d.timesOrdered === 1 ? "Had it once" : `Had it ${d.timesOrdered} times`} this week
+            </p>
           </div>
         ))}
       </div>

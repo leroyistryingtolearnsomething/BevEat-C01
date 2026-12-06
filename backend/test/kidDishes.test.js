@@ -20,6 +20,7 @@ fake("../xinsheng/models/kidDishesModel", {
   },
   getOnSaleItems: async (centre) => { askedCentre = centre; return [5, 7, 8]; },
 });
+fake("../xinsheng/models/ratingModel", { getYummyItemIds: async () => [] });
 let askedCentre;
 fake("../raghav/models/menuModel", {
   getAvailableDishesByIds: async (ids) => ids.filter((id) => id !== 2).reverse().map((id) => ({ item_id: id, stall_id: 3 })),
