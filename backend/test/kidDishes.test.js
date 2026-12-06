@@ -1,4 +1,4 @@
-// Kid home "Order again" (GET /api/me/recent-dishes)
+// Kid home "Order again" (GET /api/me/recent-dishes) and "My favourites" (GET /api/me/dish-cards)
 // models + Raghav's menu service are fakes, so no Supabase is needed. Run with: npm test
 
 process.env.JWT_SECRET = "test-secret";
@@ -52,6 +52,14 @@ async function run() {
 
   check((await request(app).get("/api/me/recent-dishes").set("Authorization", tokenFor(1, "parent"))).status === 403, "parents can't use it");
   check((await request(app).get("/api/me/recent-dishes")).status === 401, "not logged in is rejected");
+
+  // favourites
+  res = await request(app).get("/api/me/dish-cards?ids=7,2,5,7,abc,-1").set("Authorization", tokenFor(10, "child"));
+  check(res.status === 200 && res.body.dishes.map((d) => d.id).join() === "7,5", "favourites keep the saved order, skip sold out, bad and repeated ids");
+  check(res.body.dishes[0].status === "blocked_allergy", "a favourite with an allergen still shows locked");
+  res = await request(app).get("/api/me/dish-cards").set("Authorization", tokenFor(10, "child"));
+  check(res.status === 200 && res.body.dishes.length === 0, "no ids gives no dishes");
+  check((await request(app).get("/api/me/dish-cards?ids=5").set("Authorization", tokenFor(1, "parent"))).status === 403, "parents can't use favourites");
 
   console.log(failed ? `\n${failed} failed` : "\nall passed");
   process.exitCode = failed ? 1 : 0;

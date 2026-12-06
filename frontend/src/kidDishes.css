@@ -2,3 +2,11 @@
 .kd-row { display: flex; flex-direction: column; gap: 12px; }
 .kd-row h2 { font-size: 19px; font-weight: 600; }
 .kd-times { margin-top: 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--k-muted); }
+
+/* dish page: save to favourites */
+.kd-fav {
+  align-self: flex-start; margin-top: 6px; padding: 8px 14px;
+  border: 2px solid var(--k-soft); border-radius: 999px; background: transparent;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--k-muted); cursor: pointer;
+}
+.kd-fav--on { border-color: #f5c242; background: #fff6d6; color: #8a6100; }

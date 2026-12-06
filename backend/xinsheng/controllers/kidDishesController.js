@@ -1,10 +1,11 @@
-// Kid home "Order again": dishes the kid had this week, shown as the same dish cards as the menu
+// Kid home "Order again" + "My favourites": dishes shown as the same dish cards as the menu
 const KidDishes = require("../models/kidDishesModel");
 const Menu = require("../../raghav/models/menuModel");
 const { loadChildContext, buildDishCards } = require("../../raghav/services/menuService");
 
 const RECENT_DAYS = 7;
 const RECENT_MAX = 6;
+const MAX_IDS = 12; // same as the favourites limit in the app
 
 // item ids -> Raghav's dish cards in the same order, so allergy / Mum says no locks still show.
 // sold out dishes drop out (getAvailableDishesByIds skips them)
@@ -31,4 +32,19 @@ async function getRecentDishes(req, res, next) {
   }
 }
 
-module.exports = { getRecentDishes, cardsFor };
+// GET /api/me/dish-cards?ids=4,9,2  (kid home "My favourites", the ids are saved in the browser)
+// the browser list is only ids, every dish still gets judged here for allergies / Mum's rules
+async function getDishCards(req, res, next) {
+  try {
+    const ids = String(req.query.ids || "")
+      .split(",")
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0);
+    const unique = [...new Set(ids)].slice(0, MAX_IDS);
+    res.json({ dishes: await cardsFor(req.user.id, unique) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getRecentDishes, getDishCards, cardsFor };

@@ -232,3 +232,5 @@ export const decideStarTreat = (token, requestId, decision) =>
 
 // kid home "Order again": dishes the kid had in the last 7 days (Xin Sheng)
 export const getRecentDishes = (token) => request("/me/recent-dishes", { token });
+// kid home "My favourites": the server judges the saved dishes like the menu does
+export const getDishCards = (token, ids) => request(`/me/dish-cards?ids=${ids.join(",")}`, { token });
