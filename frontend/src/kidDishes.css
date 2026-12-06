@@ -10,3 +10,13 @@
   font: inherit; font-size: 14px; font-weight: 600; color: var(--k-muted); cursor: pointer;
 }
 .kd-fav--on { border-color: #f5c242; background: #fff6d6; color: #8a6100; }
+
+/* kid home: surprise me */
+.kd-surprise { display: flex; flex-direction: column; gap: 6px; }
+.kd-surprise__btn {
+  width: 100%; padding: 14px; border: 0; border-radius: 20px; cursor: pointer;
+  background: linear-gradient(135deg, #ffd66b, #ff9f7a); color: #4a2a00;
+  font: inherit; font-size: 17px; font-weight: 700;
+}
+.kd-surprise__btn:disabled { opacity: 0.7; cursor: default; }
+.kd-surprise__msg { text-align: center; font-size: 14px; font-weight: 600; color: var(--k-muted); }

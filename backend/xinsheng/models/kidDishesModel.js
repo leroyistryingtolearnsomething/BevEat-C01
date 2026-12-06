@@ -1,4 +1,4 @@
-// Model: dishes a kid ordered before (for "Order again" on kid home)
+// Model: dishes a kid ordered before (order again) + what is on sale (surprise me)
 const pool = require("../../config/db");
 
 // dishes from the kid's orders in the last few days, newest first, with how many times they had it
@@ -16,4 +16,15 @@ async function getRecentItems(childId, days, limit) {
   return rows;
 }
 
-module.exports = { getRecentItems };
+// every dish on sale right now at an open stall, in one hawker centre (or all of them)
+async function getOnSaleItems(centreId) {
+  const { rows } = await pool.query(
+    `SELECT m.item_id
+     FROM menu_items m JOIN stalls s ON s.stall_id = m.stall_id
+     WHERE m.is_available AND s.is_open AND ($1::int IS NULL OR s.centre_id = $1)`,
+    [centreId]
+  );
+  return rows.map((r) => r.item_id);
+}
+
+module.exports = { getRecentItems, getOnSaleItems };

@@ -1,4 +1,4 @@
-// Kid home "Order again" (GET /api/me/recent-dishes) and "My favourites" (GET /api/me/dish-cards)
+// Kid home "Order again" (GET /api/me/recent-dishes), "My favourites" (GET /api/me/dish-cards), "Surprise me" (GET /api/me/surprise)
 // models + Raghav's menu service are fakes, so no Supabase is needed. Run with: npm test
 
 process.env.JWT_SECRET = "test-secret";
@@ -18,13 +18,15 @@ fake("../xinsheng/models/kidDishesModel", {
     asked = { days, limit };
     return childId === 10 ? [{ item_id: 5, times: 1 }, { item_id: 2, times: 2 }, { item_id: 7, times: 3 }] : [];
   },
+  getOnSaleItems: async (centre) => { askedCentre = centre; return [5, 7, 8]; },
 });
+let askedCentre;
 fake("../raghav/models/menuModel", {
   getAvailableDishesByIds: async (ids) => ids.filter((id) => id !== 2).reverse().map((id) => ({ item_id: id, stall_id: 3 })),
 });
 fake("../raghav/services/menuService", {
   loadChildContext: async (childId) => (childId === 10 ? { childId } : null),
-  buildDishCards: async (rows) => rows.map((r) => ({ card: { id: r.item_id, status: r.item_id === 7 ? "blocked_allergy" : "allowed" } })),
+  buildDishCards: async (rows) => rows.map((r) => ({ card: { id: r.item_id, status: r.item_id === 7 ? "blocked_allergy" : "allowed", overBudget: r.item_id === 8 } })),
 });
 
 const express = require("express");
@@ -60,6 +62,15 @@ async function run() {
   res = await request(app).get("/api/me/dish-cards").set("Authorization", tokenFor(10, "child"));
   check(res.status === 200 && res.body.dishes.length === 0, "no ids gives no dishes");
   check((await request(app).get("/api/me/dish-cards?ids=5").set("Authorization", tokenFor(1, "parent"))).status === 403, "parents can't use favourites");
+
+  // surprise me: 5 is fine, 7 has an allergen, 8 costs too much -> always 5
+  res = await request(app).get("/api/me/surprise?centre=1").set("Authorization", tokenFor(10, "child"));
+  check(res.status === 200 && res.body.dish.id === 5 && res.body.choices === 1, "surprise only picks a safe dish the kid can pay for");
+  check(askedCentre === 1, "surprise looks in the picked hawker centre");
+  await request(app).get("/api/me/surprise?centre=abc").set("Authorization", tokenFor(10, "child"));
+  check(askedCentre === null, "a bad centre means all centres");
+  res = await request(app).get("/api/me/surprise").set("Authorization", tokenFor(11, "child"));
+  check(res.status === 200 && res.body.dish === null, "no profile gives no surprise");
 
   console.log(failed ? `\n${failed} failed` : "\nall passed");
   process.exitCode = failed ? 1 : 0;

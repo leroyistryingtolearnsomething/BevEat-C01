@@ -1,4 +1,4 @@
-// Kid home "Order again" + "My favourites": dishes shown as the same dish cards as the menu
+// Kid home "Order again" + "My favourites" + "Surprise me": dishes shown as the same dish cards as the menu
 const KidDishes = require("../models/kidDishesModel");
 const Menu = require("../../raghav/models/menuModel");
 const { loadChildContext, buildDishCards } = require("../../raghav/services/menuService");
@@ -47,4 +47,18 @@ async function getDishCards(req, res, next) {
   }
 }
 
-module.exports = { getRecentDishes, getDishCards, cardsFor };
+// GET /api/me/surprise?centre=1  (kid home "Surprise me")
+// a random dish the kid is allowed to eat AND can still pay for today, or null if there isn't one
+async function getSurprise(req, res, next) {
+  try {
+    const centre = Number(req.query.centre);
+    const ids = await KidDishes.getOnSaleItems(Number.isInteger(centre) && centre > 0 ? centre : null);
+    const ok = (await cardsFor(req.user.id, ids)).filter((d) => d.status === "allowed" && !d.overBudget);
+    const dish = ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
+    res.json({ dish, choices: ok.length });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getRecentDishes, getDishCards, getSurprise, cardsFor };

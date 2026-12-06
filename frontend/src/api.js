@@ -234,3 +234,5 @@ export const decideStarTreat = (token, requestId, decision) =>
 export const getRecentDishes = (token) => request("/me/recent-dishes", { token });
 // kid home "My favourites": the server judges the saved dishes like the menu does
 export const getDishCards = (token, ids) => request(`/me/dish-cards?ids=${ids.join(",")}`, { token });
+// kid home "Surprise me": a random safe dish the kid can pay for, in the picked centre
+export const getSurprise = (token, centre) => request(`/me/surprise${centre ? `?centre=${centre}` : ""}`, { token });
