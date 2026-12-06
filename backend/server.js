@@ -52,6 +52,9 @@ app.use("/api", require("./leroy/routes/checkoutRoutes"));
 // live queue + order ready ping
 app.use("/api", require("./xinsheng/routes/orderQueueRoutes"));
 
+// kid's own dishes: order again
+app.use("/api", require("./xinsheng/routes/kidDishesRoutes"));
+
 // weekday limits, spending report, low money alerts
 app.use("/api", require("./xinsheng/routes/parentMoneyRoutes"));
 

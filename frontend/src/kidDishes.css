@@ -1,0 +1,47 @@
+/* kid home: Order again (Xin Sheng). uses the yummiest pics row (.hk-pics__row) for the cards */
+.kd-row { display: flex; flex-direction: column; gap: 12px; }
+/* the dish card is height 100%, so without this it fills the box and pushes the "had it" line out of sight */
+.kd-row .hk-pics__card { display: flex; flex-direction: column; }
+.kd-row h2 { font-size: 19px; font-weight: 600; }
+.kd-times { margin-top: 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--k-muted); }
+
+/* dish page: save to favourites */
+.kd-fav {
+  align-self: flex-start; margin-top: 6px; padding: 8px 14px;
+  border: 2px solid var(--k-soft); border-radius: 999px; background: transparent;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--k-muted); cursor: pointer;
+}
+.kd-fav--on { border-color: #f5c242; background: #fff6d6; color: #8a6100; }
+
+/* kid home: surprise me */
+.kd-surprise { display: flex; flex-direction: column; gap: 6px; }
+.kd-surprise__btn {
+  width: 100%; padding: 14px; border: 0; border-radius: 20px; cursor: pointer;
+  background: linear-gradient(135deg, #ffd66b, #ff9f7a); color: #4a2a00;
+  font: inherit; font-size: 17px; font-weight: 700;
+}
+.kd-surprise__btn:disabled { opacity: 0.7; cursor: default; }
+.kd-surprise__msg { text-align: center; font-size: 14px; font-weight: 600; color: var(--k-muted); }
+
+/* pickup page: rate my lunch */
+.kd-rate { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0; }
+.kd-rate__q { font-size: 17px; font-weight: 700; }
+.kd-rate__btns { display: flex; gap: 10px; }
+.kd-rate__btn {
+  padding: 10px 16px; border: 2px solid var(--k-soft); border-radius: 999px; background: transparent;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.kd-rate__btn--on { border-color: #3cb88a; background: #e3f7ee; }
+.kd-rate__thanks { font-size: 13px; font-weight: 600; color: var(--k-muted); }
+.kd-yummy { color: #2e9b72; }
+
+/* my lunch week page + link on kid home */
+.kd-week-link { align-self: center; font-weight: 700; color: var(--k-muted); text-decoration: none; padding: 6px 12px; }
+.kd-week__total { font-size: 17px; margin: 4px 0 8px; }
+.kd-day { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; margin-bottom: 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.7); }
+.kd-day__head { display: flex; justify-content: space-between; align-items: center; }
+.kd-day__head h2 { font-size: 17px; font-weight: 700; }
+.kd-day__spent { font-weight: 700; }
+.kd-day__none { color: var(--k-muted); font-size: 14px; }
+.kd-day__order p { font-size: 14px; }
+.kd-day__stall { font-weight: 600; color: var(--k-muted); }
