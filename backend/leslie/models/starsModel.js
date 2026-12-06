@@ -11,6 +11,15 @@ class NotEnoughStars extends Error {
   }
 }
 class AlreadyOwned extends Error {}
+// Mum's weekly spend limit (CB69-81, migration 010) would be passed
+class OverWeeklyLimit extends Error {
+  constructor(spent, cap, cost) {
+    super("Over this week's star limit");
+    this.spent = spent;
+    this.cap = cap;
+    this.cost = cost;
+  }
+}
 
 // ---------- the kid + Mum's star rules ----------
 
@@ -19,7 +28,7 @@ async function getKid(childId) {
   const { rows } = await pool.query(
     `SELECT c.child_id, u.display_name, c.parent_id, c.daily_limit, to_char(c.birthday, 'YYYY-MM-DD') AS birthday,
             r.child_id AS has_rules, r.stars_on, r.healthy_picks, r.new_veg, r.under_limit, r.cosmetics,
-            r.real_treats, r.share_meal, r.weekly_cap, r.quests, r.quests_next,
+            r.real_treats, r.share_meal, r.weekly_cap, r.weekly_spend_cap, r.quests, r.quests_next,
             to_char(r.quests_from, 'YYYY-MM-DD') AS quests_from, r.birthday_treat_on, r.birthday_treat_limit
        FROM child_profiles c
        JOIN users u ON u.user_id = c.child_id
@@ -34,17 +43,17 @@ async function getKid(childId) {
 async function saveRules(childId, r) {
   await pool.query(
     `INSERT INTO child_star_rules (child_id, stars_on, healthy_picks, new_veg, under_limit, cosmetics, real_treats,
-            share_meal, weekly_cap, quests, quests_next, quests_from, birthday_treat_on, birthday_treat_limit, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, now())
+            share_meal, weekly_cap, quests, quests_next, quests_from, birthday_treat_on, birthday_treat_limit, weekly_spend_cap, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now())
      ON CONFLICT (child_id) DO UPDATE SET
             stars_on = EXCLUDED.stars_on, healthy_picks = EXCLUDED.healthy_picks, new_veg = EXCLUDED.new_veg,
             under_limit = EXCLUDED.under_limit, cosmetics = EXCLUDED.cosmetics, real_treats = EXCLUDED.real_treats,
             share_meal = EXCLUDED.share_meal, weekly_cap = EXCLUDED.weekly_cap, quests = EXCLUDED.quests,
             quests_next = EXCLUDED.quests_next, quests_from = EXCLUDED.quests_from,
             birthday_treat_on = EXCLUDED.birthday_treat_on, birthday_treat_limit = EXCLUDED.birthday_treat_limit,
-            updated_at = now()`,
+            weekly_spend_cap = EXCLUDED.weekly_spend_cap, updated_at = now()`,
     [childId, r.starsOn, r.healthyPicks, r.newVeg, r.underLimit, r.cosmetics, r.realTreats, r.shareMeal, r.weeklyCap,
-      r.quests, r.questsNext, r.questsFrom, r.birthdayTreatOn, r.birthdayTreatLimit]
+      r.quests, r.questsNext, r.questsFrom, r.birthdayTreatOn, r.birthdayTreatLimit, r.weeklySpendCap ?? null]
   );
 }
 
@@ -123,9 +132,22 @@ async function addAwards(childId, awards) {
   return rows;
 }
 
+// Mum's weekly spend limit (CB69-81): stars spent since Monday + this cost must fit under it.
+// week = { cap, from: that Monday "YYYY-MM-DD" }, or null for no limit. Runs inside the kid's lock.
+async function checkWeek(client, childId, cost, week) {
+  if (!week || week.cap === null || week.cap === undefined || cost <= 0) return;
+  const { rows } = await client.query(
+    `SELECT COALESCE(-SUM(amount), 0)::int AS spent_week FROM star_events
+      WHERE child_id = $1 AND amount < 0 AND day >= $2`,
+    [childId, week.from]
+  );
+  const spent = Number(rows[0].spent_week);
+  if (spent + cost > week.cap) throw new OverWeeklyLimit(spent, week.cap, cost);
+}
+
 // Spending runs inside one transaction: lock the kid, read the balance, take the stars.
 // Two quick taps: the second waits for the lock, then sees the stars the first one spent.
-async function spend(childId, cost, work) {
+async function spend(childId, cost, work, week = null) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -136,6 +158,7 @@ async function spend(childId, cost, work) {
     );
     const balance = Number(rows[0].balance);
     if (cost > balance) throw new NotEnoughStars(balance, cost);
+    await checkWeek(client, childId, cost, week);
     const result = await work(client, balance);
     await client.query("COMMIT");
     return { ...result, balance: balance - cost };
@@ -175,7 +198,7 @@ async function giveFreeItems(childId, keys) {
 }
 
 // Buy an outfit (cost may be 0 for an unlocked one). Throws NotEnoughStars or AlreadyOwned.
-async function buyItem(childId, item) {
+async function buyItem(childId, item, week = null) {
   return spend(childId, item.cost, async (client) => {
     const added = await client.query(
       `INSERT INTO child_star_items (child_id, item_key) VALUES ($1, $2)
@@ -185,11 +208,11 @@ async function buyItem(childId, item) {
     if (added.rowCount === 0) throw new AlreadyOwned();
     if (item.cost > 0) await insertSpend(client, childId, item.cost, "shop", `Bought ${item.name} for Bao`, `shop-${item.key}`);
     return { item: item.key };
-  });
+  }, week);
 }
 
 // Mystery sticker pack: pick = (ownedSet) => sticker, chosen inside the lock
-async function buyStickers(childId, cost, pick) {
+async function buyStickers(childId, cost, pick, week = null) {
   return spend(childId, cost, async (client) => {
     const owned = await client.query(
       `SELECT item_key FROM child_star_items WHERE child_id = $1 AND item_key LIKE 'sticker-%'`,
@@ -206,7 +229,7 @@ async function buyStickers(childId, cost, pick) {
     );
     await insertSpend(client, childId, cost, "shop", `Mystery sticker pack: ${sticker.name}`, `stickers-${Number(packs.rows[0].n) + 1}`);
     return { sticker };
-  });
+  }, week);
 }
 
 // Put one item on in a slot (slotKeys = every item key for that slot), or take the slot off (key null)
@@ -220,7 +243,7 @@ async function equip(childId, key, slotKeys) {
 
 // ---------- Share-a-Meal ----------
 
-async function share(childId, stars) {
+async function share(childId, stars, week = null) {
   return spend(childId, stars, async (client) => {
     const n = await client.query(
       `SELECT COUNT(*)::int AS n FROM star_events WHERE child_id = $1 AND kind = 'share'`,
@@ -228,7 +251,7 @@ async function share(childId, stars) {
     );
     await insertSpend(client, childId, stars, "share", "Share-a-Meal: gave stars to a student", `share-${Number(n.rows[0].n) + 1}`);
     return {};
-  });
+  }, week);
 }
 
 // Stars every kid has given (one school for now)
@@ -322,13 +345,15 @@ async function addRequest(childId, { treatId = null, name, emoji, cost = 0, birt
 // Mum says yes or no. A yes takes the stars in the same transaction (birthday treats cost none).
 // Returns the updated row, null when the request isn't this parent's, or { stale: row } when
 // it was already answered. Throws NotEnoughStars if the kid has spent the stars since asking.
-async function decideRequest(requestId, parentId, decision) {
+// weekFrom = this week's Monday, for Mum's weekly spend limit (the limit comes with the row).
+async function decideRequest(requestId, parentId, decision, weekFrom) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     const found = await client.query(
-      `SELECT q.request_id, q.child_id, q.name, q.cost, q.status
+      `SELECT q.request_id, q.child_id, q.name, q.cost, q.status, r.weekly_spend_cap
          FROM star_treat_requests q JOIN child_profiles c ON c.child_id = q.child_id
+         LEFT JOIN child_star_rules r ON r.child_id = q.child_id
         WHERE q.request_id = $1 AND c.parent_id = $2
         FOR UPDATE OF q`,
       [requestId, parentId]
@@ -345,6 +370,8 @@ async function decideRequest(requestId, parentId, decision) {
       );
       const balance = Number(bal.rows[0].balance);
       if (req.cost > balance) throw new NotEnoughStars(balance, req.cost);
+      const cap = req.weekly_spend_cap === null || req.weekly_spend_cap === undefined ? null : Number(req.weekly_spend_cap);
+      await checkWeek(client, req.child_id, req.cost, { cap, from: weekFrom });
       await insertSpend(client, req.child_id, req.cost, "treat", `Treat: ${req.name}`, `treat-${req.request_id}`);
     }
     const { rows } = await client.query(
@@ -363,7 +390,7 @@ async function decideRequest(requestId, parentId, decision) {
 }
 
 module.exports = {
-  NotEnoughStars, AlreadyOwned,
+  NotEnoughStars, AlreadyOwned, OverWeeklyLimit,
   getKid, saveRules, setBirthday, getCollectedOrders, getSpendByDay, getEvents, addAwards,
   getItems, giveFreeItems, buyItem, buyStickers, equip, share, sharedTotal,
   getTreats, getTreat, addTreat, removeTreat, getRequests, getPendingForParent, getKidsWithBirthdays,

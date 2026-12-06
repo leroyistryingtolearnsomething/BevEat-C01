@@ -23,7 +23,8 @@
   background: #fff; border: var(--k-line); border-radius: 22px; box-shadow: var(--k-shadow);
 }
 
-/* level card (S1) */
+/* level card (S1); on kid Home it is a link (KidHomeStars) */
+.hk-stars { color: var(--k-ink); text-decoration: none; }
 .st-level {
   display: flex; align-items: center; gap: 12px; padding: 16px;
   background: var(--k-sun); border: var(--k-line); border-radius: 26px; box-shadow: var(--k-shadow);

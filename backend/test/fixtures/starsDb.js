@@ -63,7 +63,7 @@ async function fakeQuery(sql, params = []) {
   if (flat.includes("FROM child_day_limits")) return { rows: [] };
 
   // kid + rules
-  if (flat.includes("LEFT JOIN child_star_rules r")) {
+  if (flat.includes("LEFT JOIN child_star_rules r") && !flat.includes("FOR UPDATE OF q")) {
     const k = kids[p1];
     if (!k) return { rows: [] };
     const r = starRules[p1];
@@ -73,7 +73,7 @@ async function fakeQuery(sql, params = []) {
     starRules[p1] = {
       stars_on: p2, healthy_picks: p3, new_veg: p4, under_limit: p5, cosmetics: p6, real_treats: p7, share_meal: params[7],
       weekly_cap: params[8], quests: params[9], quests_next: params[10], quests_from: params[11],
-      birthday_treat_on: params[12], birthday_treat_limit: String(params[13]),
+      birthday_treat_on: params[12], birthday_treat_limit: String(params[13]), weekly_spend_cap: params[14],
     };
     return { rows: [] };
   }
@@ -107,6 +107,8 @@ async function fakeQuery(sql, params = []) {
     return { rows: [] };
   }
   if (flat.includes("AS balance FROM star_events")) return { rows: [{ balance: balanceOf(p1) }] };
+  if (flat.includes("AS spent_week FROM star_events"))
+    return { rows: [{ spent_week: -events.filter((e) => e.child_id === p1 && e.amount < 0 && e.day >= p2).reduce((n, e) => n + e.amount, 0) }] };
   if (flat.includes("ref LIKE 'stickers-%'")) return { rows: [{ n: events.filter((e) => e.child_id === p1 && e.ref.startsWith("stickers-")).length }] };
   if (flat.includes("COUNT(*)::int AS n FROM star_events WHERE child_id = $1 AND kind = 'share'"))
     return { rows: [{ n: events.filter((e) => e.child_id === p1 && e.kind === "share").length }] };
@@ -154,7 +156,9 @@ async function fakeQuery(sql, params = []) {
     requests.push(q);
     return { rows: [{ ...q }] };
   }
-  if (flat.includes("FOR UPDATE OF q")) return { rows: requests.filter((q) => q.request_id === p1 && kids[q.child_id].parent_id === p2).map((q) => ({ ...q })) };
+  if (flat.includes("FOR UPDATE OF q"))
+    return { rows: requests.filter((q) => q.request_id === p1 && kids[q.child_id].parent_id === p2)
+      .map((q) => ({ ...q, weekly_spend_cap: starRules[q.child_id]?.weekly_spend_cap ?? null })) };
   if (flat.includes("UPDATE star_treat_requests SET status")) {
     const q = requests.find((x) => x.request_id === p1);
     Object.assign(q, { status: p2, decided_at: new Date() });

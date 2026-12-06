@@ -74,7 +74,7 @@ const SHOP = [
   { key: "crown", name: "Gold crown", slot: "hat", cost: 80, emoji: "👑" },
   { key: "cape", name: "Hawker Hero cape", slot: "neck", cost: 60, emoji: "🦸", deal: true },
   { key: "kopi", name: "Pet: Kopi cat", slot: "pet", cost: 120, emoji: "🐱" },
-  { key: "superchef", name: "Super Chef hat", slot: "hat", cost: 0, emoji: "🎩", needs: "level:5" },
+  { key: "superchef", name: "Super Chef hat", slot: "hat", cost: 0, emoji: "🌟", needs: "level:5" },
   { key: "golden", name: "Golden Bao", slot: "skin", cost: 50, emoji: "✨", needs: "passport" },
 ];
 const SLOTS = ["hat", "face", "neck", "pet", "skin"];
@@ -135,6 +135,7 @@ const DEFAULT_RULES = {
   cosmetics: true, realTreats: true, shareMeal: true, weeklyCap: 300,
   quests: [], questsNext: null, questsFrom: null,
   birthdayTreatOn: true, birthdayTreatLimit: 5,
+  weeklySpendCap: null, // most stars the kid can spend Mon-Sun (CB69-81); null = no limit
 };
 
 // Which quests count on a date: Mum's new picks start on questsFrom, none picked = the defaults
@@ -354,11 +355,13 @@ function totals(events, today = sgToday()) {
   let balance = 0;
   let earned = 0;
   let earnedThisWeek = 0;
+  let spentThisWeek = 0;
   const week = mondayOf(today);
   const byWeek = {};
   for (const e of events) {
     const n = Number(e.amount);
     balance += n;
+    if (n < 0 && mondayOf(e.day) === week) spentThisWeek -= n;
     if (n > 0) {
       earned += n;
       const w = mondayOf(e.day);
@@ -366,7 +369,7 @@ function totals(events, today = sgToday()) {
       if (w === week) earnedThisWeek += n;
     }
   }
-  return { balance: Math.max(0, balance), earned, earnedThisWeek, byWeek };
+  return { balance: Math.max(0, balance), earned, earnedThisWeek, spentThisWeek, byWeek };
 }
 
 // Current healthy streak (today or the last school day counts as still going)

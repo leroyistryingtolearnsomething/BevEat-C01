@@ -10,6 +10,7 @@ const parentOfKid = [...parent, requireOwnChild];
 
 // kid
 router.get("/stars/me", ...kid, Stars.myStars);
+router.get("/stars/card", ...kid, Stars.card);
 router.get("/stars/shop", ...kid, Stars.shop);
 router.post("/stars/shop/:key", ...kid, Stars.buy);
 router.put("/stars/avatar", ...kid, Stars.wear);
