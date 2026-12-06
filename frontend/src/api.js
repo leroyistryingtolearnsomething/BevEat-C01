@@ -239,3 +239,5 @@ export const getSurprise = (token, centre) => request(`/me/surprise${centre ? `?
 // rate my lunch: 👍 / 👎 after the kid has the food
 export const getOrderRating = (token, orderId) => request(`/orders/${orderId}/rating`, { token });
 export const rateOrder = (token, orderId, yummy) => request(`/orders/${orderId}/rating`, { method: "PUT", body: { yummy }, token });
+// my lunch week page: the last 7 days of the kid's orders
+export const getLunchWeek = (token) => request("/me/lunch-week", { token });

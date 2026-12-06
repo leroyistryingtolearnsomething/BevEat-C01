@@ -1,6 +1,7 @@
 // Kid home "Order again" + "My favourites" + "Surprise me": dishes shown as the same dish cards as the menu
 const KidDishes = require("../models/kidDishesModel");
 const Rating = require("../models/ratingModel");
+const { sgToday, buildWeek } = require("../services/lunchWeek");
 const Menu = require("../../raghav/models/menuModel");
 const { loadChildContext, buildDishCards } = require("../../raghav/services/menuService");
 
@@ -68,4 +69,13 @@ async function getSurprise(req, res, next) {
   }
 }
 
-module.exports = { getRecentDishes, getDishCards, getSurprise, cardsFor };
+// GET /api/me/lunch-week  (kid "My lunch week" page)
+async function getLunchWeek(req, res, next) {
+  try {
+    res.json(buildWeek(await KidDishes.getWeekOrders(req.user.id), sgToday()));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getRecentDishes, getDishCards, getSurprise, getLunchWeek, cardsFor };

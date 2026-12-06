@@ -32,3 +32,14 @@
 .kd-rate__btn--on { border-color: #3cb88a; background: #e3f7ee; }
 .kd-rate__thanks { font-size: 13px; font-weight: 600; color: var(--k-muted); }
 .kd-yummy { color: #2e9b72; }
+
+/* my lunch week page + link on kid home */
+.kd-week-link { align-self: center; font-weight: 700; color: var(--k-muted); text-decoration: none; padding: 6px 12px; }
+.kd-week__total { font-size: 17px; margin: 4px 0 8px; }
+.kd-day { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; margin-bottom: 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.7); }
+.kd-day__head { display: flex; justify-content: space-between; align-items: center; }
+.kd-day__head h2 { font-size: 17px; font-weight: 700; }
+.kd-day__spent { font-weight: 700; }
+.kd-day__none { color: var(--k-muted); font-size: 14px; }
+.kd-day__order p { font-size: 14px; }
+.kd-day__stall { font-weight: 600; color: var(--k-muted); }

@@ -94,6 +94,7 @@ export default function Home() {
       <SurpriseButton token={token} centre={centreId} />
       <OrderAgainCard token={token} />
       <FavouritesCard token={token} />
+      <Link to="/kid/lunch-week" className="kd-week-link">📅 See my lunch week</Link>
             {/* Today's yummiest pics: one card per dish, its most-voted photo */}
       <section className="hk-pics">
         <div className="hk-row-head">
