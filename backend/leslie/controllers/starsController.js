@@ -21,12 +21,14 @@ function rulesFrom(kid) {
     cosmetics: kid.cosmetics, realTreats: kid.real_treats, shareMeal: kid.share_meal, weeklyCap: Number(kid.weekly_cap),
     quests: kid.quests || [], questsNext: kid.quests_next, questsFrom: kid.quests_from,
     birthdayTreatOn: kid.birthday_treat_on, birthdayTreatLimit: Number(kid.birthday_treat_limit),
+    weeklySpendCap: kid.weekly_spend_cap === null || kid.weekly_spend_cap === undefined ? null : Number(kid.weekly_spend_cap),
   };
 }
 
 // Reads everything about a kid's stars and saves any stars earned since last time.
+// save: false only looks (kid Home card), so the "+N stars!" screen still gets them on Stars.
 // Returns null if there's no such kid.
-async function sync(childId) {
+async function sync(childId, { save = true } = {}) {
   const kid = await Stars.getKid(childId);
   if (!kid) return null;
   const rules = rulesFrom(kid);
@@ -42,9 +44,20 @@ async function sync(childId) {
   const saved = new Set(events.map((e) => e.ref));
   const fresh = S.allAwards({ orders, spend, rules, today }).filter((a) => !saved.has(a.ref));
   const capped = S.capWeekly(fresh, S.totals(events, today).byWeek, rules.weeklyCap);
+  if (!save) {
+    const waiting = capped.reduce((n, a) => n + (a.amount > 0 ? a.amount : 0), 0);
+    return { kid, rules, orders, spend, events, added: [], waiting, today };
+  }
   const added = await Stars.addAwards(childId, capped);
   return { kid, rules, orders, spend, events: [...events, ...added], added, today };
 }
+
+// Mum's weekly spend limit for this week, as the model wants it (CB69-81)
+const weekOf = (data) => ({ cap: data.rules.weeklySpendCap, from: mondayOf(data.today) });
+const overLimitForKid = (err) =>
+  err.spent >= err.cap
+    ? `You've spent all ${err.cap} stars Mum allows this week. More from Monday!`
+    : `Mum lets you spend ${err.cap} stars a week. You have ${err.cap - err.spent} left this week.`;
 
 const historyJson = (events, n = HISTORY) =>
   [...events]
@@ -66,6 +79,7 @@ function rulesJson(rules, kid, today) {
   return {
     starsOn: rules.starsOn, healthyPicks: rules.healthyPicks, newVeg: rules.newVeg, underLimit: rules.underLimit,
     cosmetics: rules.cosmetics, realTreats: rules.realTreats, shareMeal: rules.shareMeal, weeklyCap: rules.weeklyCap,
+    weeklySpendCap: rules.weeklySpendCap,
     questsToday: S.questsOn(rules, today).map((q) => q.key),
     questsPicked: rules.questsNext && rules.questsFrom ? rules.questsNext : rules.quests,
     questsFrom: startsLater ? rules.questsFrom : null,
@@ -92,6 +106,12 @@ function summary(data) {
     balance: t.balance,
     earned: t.earned,
     earnedThisWeek: t.earnedThisWeek,
+    // Mum's weekly spend limit (CB69-81): left = null when there's no limit
+    weekSpend: {
+      spent: t.spentThisWeek,
+      cap: data.rules.weeklySpendCap,
+      left: data.rules.weeklySpendCap === null ? null : Math.max(0, data.rules.weeklySpendCap - t.spentThisWeek),
+    },
     level: S.levelFor(t.earned),
     streak: S.currentStreak(data.orders, data.today),
   };
@@ -128,6 +148,27 @@ async function myStars(req, res, next) {
       newly: newly.map((e) => ({ label: e.label, amount: Number(e.amount), kind: e.kind })),
       birthday: await birthdayJson(data, requests),
       can: { cosmetics: data.rules.cosmetics, treats: data.rules.realTreats, share: data.rules.shareMeal },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/stars/card  -> the small Stars card on the kid's Home screen (CB69-76 balance,
+// CB69-77 Bao, CB69-80 birthday). Only looks: new stars are saved (and celebrated) when Stars opens.
+async function card(req, res, next) {
+  try {
+    const data = await sync(mine(req), { save: false });
+    if (!data) return notFound(res);
+    const [items, requests] = await Promise.all([ensureItems(mine(req)), Stars.getRequests(mine(req))]);
+    const sum = summary(data);
+    res.json({
+      starsOn: data.rules.starsOn,
+      balance: sum.balance,
+      level: sum.level,
+      waiting: data.waiting, // stars earned but not opened yet ("New stars waiting!")
+      avatar: S.avatarFrom(items),
+      birthday: await birthdayJson(data, requests),
     });
   } catch (err) {
     next(err);
@@ -185,16 +226,17 @@ async function buy(req, res, next) {
     if (!data.rules.cosmetics) return res.status(403).json({ error: "Mum has turned the Star Shop off for now" });
 
     if (item === S.STICKER_PACK) {
-      const out = await Stars.buyStickers(mine(req), item.cost, (owned) => S.randomSticker(owned));
+      const out = await Stars.buyStickers(mine(req), item.cost, (owned) => S.randomSticker(owned), weekOf(data));
       return res.status(201).json({ sticker: out.sticker, balance: out.balance });
     }
     const lock = S.shopLock(item, { level: summary(data).level.level, passportRows: S.passport(data.orders).rowsDone });
     if (lock) return res.status(403).json({ error: lock });
-    const out = await Stars.buyItem(mine(req), item);
+    const out = await Stars.buyItem(mine(req), item, weekOf(data));
     res.status(201).json({ item: item.key, balance: out.balance });
   } catch (err) {
     if (err instanceof Stars.NotEnoughStars)
       return res.status(409).json({ error: `You need ${err.cost - err.balance} more stars for that. Keep going!`, balance: err.balance });
+    if (err instanceof Stars.OverWeeklyLimit) return res.status(409).json({ error: overLimitForKid(err) });
     if (err instanceof Stars.AlreadyOwned) return res.status(409).json({ error: "Bao already has that one" });
     next(err);
   }
@@ -255,9 +297,11 @@ async function askTreat(req, res, next) {
     if (!data.rules.realTreats) return res.status(403).json({ error: "Mum has turned real treats off for now" });
     const treat = await Stars.getTreat(mine(req), treatId);
     if (!treat) return res.status(404).json({ error: "Treat not found" });
-    const { balance } = summary(data);
+    const { balance, weekSpend } = summary(data);
     if (balance < treat.cost)
       return res.status(409).json({ error: `Save up ${treat.cost - balance} more stars first!`, balance });
+    if (weekSpend.cap !== null && weekSpend.spent + Number(treat.cost) > weekSpend.cap)
+      return res.status(409).json({ error: overLimitForKid({ spent: weekSpend.spent, cap: weekSpend.cap }) });
     const row = await Stars.addRequest(mine(req), { treatId, name: treat.name, emoji: treat.emoji, cost: Number(treat.cost) });
     res.status(201).json({ requestId: row.request_id, status: row.status });
   } catch (err) {
@@ -276,12 +320,13 @@ async function share(req, res, next) {
     if (!data) return notFound(res);
     if (!data.rules.starsOn) return starsOff(res);
     if (!data.rules.shareMeal) return res.status(403).json({ error: "Mum has turned Share-a-Meal off for now" });
-    const out = await Stars.share(mine(req), stars);
+    const out = await Stars.share(mine(req), stars, weekOf(data));
     const shared = await Stars.sharedTotal();
     res.status(201).json({ balance: out.balance, schoolStars: shared, schoolMeals: Math.floor(shared / S.MEAL_STARS) });
   } catch (err) {
     if (err instanceof Stars.NotEnoughStars)
       return res.status(409).json({ error: "You don't have enough stars to give right now", balance: err.balance });
+    if (err instanceof Stars.OverWeeklyLimit) return res.status(409).json({ error: overLimitForKid(err) });
     next(err);
   }
 }
@@ -348,12 +393,15 @@ const BOOL_RULES = ["starsOn", "healthyPicks", "newVeg", "underLimit", "cosmetic
 // birthdayTreatLimit. New quests start tomorrow (CB69-83); everything else straight away.
 async function saveRules(req, res, next) {
   const body = req.body || {};
-  const known = [...BOOL_RULES, "weeklyCap", "quests", "birthday", "birthdayTreatLimit"];
+  const known = [...BOOL_RULES, "weeklyCap", "weeklySpendCap", "quests", "birthday", "birthdayTreatLimit"];
   if (!Object.keys(body).some((k) => known.includes(k))) return res.status(400).json({ error: "Nothing to change" });
   for (const k of BOOL_RULES)
     if (k in body && typeof body[k] !== "boolean") return res.status(400).json({ error: `${k} must be true or false` });
   if ("weeklyCap" in body && !(Number.isInteger(body.weeklyCap) && body.weeklyCap >= 0 && body.weeklyCap <= 2000))
     return res.status(400).json({ error: "Weekly cap must be a whole number from 0 to 2000" });
+  if ("weeklySpendCap" in body && body.weeklySpendCap !== null
+      && !(Number.isInteger(body.weeklySpendCap) && body.weeklySpendCap >= 0 && body.weeklySpendCap <= 5000))
+    return res.status(400).json({ error: "Weekly spend limit must be a whole number from 0 to 5000, or none" });
   if ("birthdayTreatLimit" in body) {
     const n = Number(body.birthdayTreatLimit);
     if (!(typeof body.birthdayTreatLimit === "number" && n >= 0 && n <= 50 && Math.round(n * 100) === n * 100))
@@ -377,6 +425,7 @@ async function saveRules(req, res, next) {
     const rules = rulesFrom(kid);
     for (const k of BOOL_RULES) if (k in body) rules[k] = body[k];
     if ("weeklyCap" in body) rules.weeklyCap = body.weeklyCap;
+    if ("weeklySpendCap" in body) rules.weeklySpendCap = body.weeklySpendCap;
     if ("birthdayTreatLimit" in body) rules.birthdayTreatLimit = Number(body.birthdayTreatLimit);
     if (quests) {
       // today keeps today's quests; Mum's new picks take over tomorrow
@@ -444,19 +493,21 @@ async function decide(req, res, next) {
   if (!Number.isInteger(requestId) || requestId <= 0) return res.status(400).json({ error: "Invalid request id" });
   if (!["approved", "denied"].includes(decision)) return res.status(400).json({ error: "decision must be approved or denied" });
   try {
-    const out = await Stars.decideRequest(requestId, req.user.id, decision);
+    const out = await Stars.decideRequest(requestId, req.user.id, decision, mondayOf(sgToday()));
     if (!out) return res.status(404).json({ error: "Request not found" });
     if (out.stale) return res.status(409).json({ error: `You already said ${out.stale.status === "approved" ? "yes" : "no"} to this one` });
     res.json({ requestId: out.request_id, status: out.status, decidedAt: out.decided_at });
   } catch (err) {
     if (err instanceof Stars.NotEnoughStars)
       return res.status(409).json({ error: `They only have ${err.balance} stars now, and this costs ${err.cost}` });
+    if (err instanceof Stars.OverWeeklyLimit)
+      return res.status(409).json({ error: `That would go over your weekly limit of ${err.cap} stars (they've spent ${err.spent} this week). Raise the limit in Star rules, or say not now.` });
     next(err);
   }
 }
 
 module.exports = {
   sync, rulesFrom,
-  myStars, shop, buy, wear, rewards, askTreat, share, askBirthday,
+  myStars, card, shop, buy, wear, rewards, askTreat, share, askBirthday,
   forParent, saveRules, addTreat, removeTreat, pending, decide,
 };

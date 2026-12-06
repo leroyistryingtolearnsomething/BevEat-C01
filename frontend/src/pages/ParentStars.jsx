@@ -62,6 +62,9 @@ function KidStarsView({ token, kid, kids, select }) {
               <p className="ps-hero__big">⭐ {data.balance} stars</p>
               <span className="ps-hero__chip">+{data.earnedThisWeek} this week</span>
             </div>
+            {data.weekSpend.cap !== null && (
+              <p className="ps-hero__level">Spent {data.weekSpend.spent} of {data.weekSpend.cap} stars allowed this week</p>
+            )}
             <p className="ps-hero__level">Level {data.level.level} · {data.level.name}{data.streak > 1 ? ` · 🔥 ${data.streak}-day healthy streak` : ""}</p>
             <div className="ps-stats">
               <div><strong>{data.week.healthyMeals}</strong><span>healthy meals</span></div>
@@ -231,6 +234,7 @@ function RulesForm({ token, kid, kids, select }) {
     const changes = {
       starsOn: form.starsOn, healthyPicks: form.healthyPicks, newVeg: form.newVeg, underLimit: form.underLimit,
       cosmetics: form.cosmetics, realTreats: form.realTreats, shareMeal: form.shareMeal, weeklyCap: form.weeklyCap,
+      weeklySpendCap: form.weeklySpendCap,
       birthdayTreatOn: form.birthdayTreatOn, birthdayTreatLimit: form.birthdayTreatLimit,
       birthday: form.birthday || null,
     };
@@ -262,7 +266,8 @@ function RulesForm({ token, kid, kids, select }) {
       <KidSwitcher kids={kids} kid={kid} onSelect={select} />
 
       <section className="card">
-        <ul className="rule-list">{switchRow("starsOn", `Stars for ${kid.name}`, "Off: no stars are earned or spent")}</ul>
+        <ul className="rule-list">{switchRow("starsOn", `Stars for ${kid.name}`,
+          form.starsOn ? `On: ${kid.name} earns and spends stars` : "Off: no stars are earned or spent")}</ul>
       </section>
 
       <section className="card">
@@ -299,7 +304,34 @@ function RulesForm({ token, kid, kids, select }) {
 
       <section className="card">
         <h2>What stars can buy</h2>
-        <ul className="rule-list">{SPEND.map((r) => switchRow(r.key, r.title, r.hint))}</ul>
+        <ul className="rule-list">
+          {SPEND.map((r) => switchRow(r.key, r.title, r.hint))}
+          {/* CB69-81: most stars the kid can spend a week (Mon-Sun). Off = no limit. */}
+          <li className="rule-row">
+            <div>
+              <p className="rule-row__title" id="sr-spendcap">Weekly spend limit</p>
+              <p className="card__hint">
+                {form.weeklySpendCap === null
+                  ? "Off: no limit on stars spent each week"
+                  : `Most stars ${kid.name} can spend Monday to Sunday (spent ${data.weekSpend.spent} this week)`}
+              </p>
+            </div>
+            <button type="button" role="switch" className="switch" aria-checked={form.weeklySpendCap !== null} aria-labelledby="sr-spendcap"
+              onClick={() => set("weeklySpendCap", form.weeklySpendCap === null ? 100 : null)}>
+              <span className="switch__knob" />
+            </button>
+          </li>
+        </ul>
+        {form.weeklySpendCap !== null && (
+          <div className="rule-row">
+            <p className="rule-row__title">Up to</p>
+            <div className="ps-stepper">
+              <button type="button" aria-label="Lower the spend limit" onClick={() => set("weeklySpendCap", Math.max(0, form.weeklySpendCap - 25))}>−</button>
+              <span aria-live="polite">{form.weeklySpendCap}</span>
+              <button type="button" aria-label="Raise the spend limit" onClick={() => set("weeklySpendCap", Math.min(5000, form.weeklySpendCap + 25))}>+</button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="card">

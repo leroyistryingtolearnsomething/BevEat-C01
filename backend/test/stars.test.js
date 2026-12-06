@@ -136,8 +136,15 @@ const mumA = as(1, "parent");
 const mumB = as(2, "parent");
 
 async function api() {
+  // ----- kid Home card (CB69-76 / 77 / 80): looks without saving -----
+  let res = await ethan.get("/api/stars/card");
+  check(res.status === 200 && res.body.waiting > 0 && res.body.balance === 0 && res.body.avatar.neck === "scarf" && res.body.level.level === 1,
+    "Home card: Bao in his scarf and 'new stars waiting', before Stars has opened");
+  check(!events.some((e) => e.child_id === ETHAN), "the Home card doesn't save stars (so Stars can still celebrate them)");
+  check((await mumA.get("/api/stars/card")).status === 403, "a parent can't open the kid Home card");
+
   // ----- earning (CB69-76) -----
-  let res = await ethan.get("/api/stars/me");
+  res = await ethan.get("/api/stars/me");
   const first = res.body;
   check(res.status === 200 && first.balance > 0 && first.newly.length > 0, `Ethan's collected meals earn stars (${first.balance})`);
   check(first.balance === events.filter((e) => e.child_id === ETHAN).reduce((n, e) => n + e.amount, 0), "balance = the sum of the saved ledger");
@@ -200,7 +207,7 @@ async function api() {
   check(res.body.requests.length === 1 && res.body.requests[0].childName === "Ethan", "Mum sees the request");
   check((await mumB.put(`/api/star-treats/${askId}`, { decision: "approved" })).status === 404, "another parent can't answer it");
   check((await mumA.put(`/api/star-treats/${askId}`, { decision: "maybe" })).status === 400, "decision must be approved or denied");
-  res = await mumA.put(`/api/star-treats/${askId}`, { decision: "approved" });
+  res = await mumA.put(`/api/star-treats/${askId}`, { decision: "approved" })
   check(res.status === 200 && res.body.status === "approved", "Mum approves");
   check((await mumA.put(`/api/star-treats/${askId}`, { decision: "denied" })).status === 409, "can't change an answer");
   res = await ethan.get("/api/stars/rewards");
@@ -214,6 +221,29 @@ async function api() {
   res = await ethan.post("/api/stars/share", { stars: 20 });
   check(res.status === 201 && res.body.schoolStars === 20 && res.body.balance === start - 95, "giving 20 stars to Share-a-Meal");
   check((await aisyah.post("/api/stars/share", { stars: 20 })).status === 409, "can't give stars you don't have");
+  res = await ethan.get("/api/stars/card");
+  check(res.body.balance === start - 95 && res.body.waiting === 0, "Home card shows the same balance once Stars has opened");
+
+  // ----- Mum's weekly spend limit (CB69-81, migration 010). Spent so far this week: 40 + 25 + 10 + 20 = 95 -----
+  check((await mumA.put(`/api/children/${ETHAN}/star-rules`, { weeklySpendCap: -1 })).status === 400, "spend limit can't be negative");
+  check((await mumA.put(`/api/children/${ETHAN}/star-rules`, { weeklySpendCap: "lots" })).status === 400, "spend limit must be a number");
+  res = await mumA.put(`/api/children/${ETHAN}/star-rules`, { weeklySpendCap: 100 });
+  check(res.status === 200 && res.body.rules.weeklySpendCap === 100, "Mum sets a weekly spend limit of 100");
+  res = await mumA.get(`/api/children/${ETHAN}/stars`);
+  check(res.body.weekSpend.spent === 95 && res.body.weekSpend.left === 5, "parent sees 95 spent, 5 left this week");
+  res = await ethan.post("/api/stars/share", { stars: 20 });
+  check(res.status === 409 && /5 left/.test(res.body.error), "giving 20 more would pass the limit: friendly 409");
+  check((await ethan.post("/api/stars/shop/stickers")).status === 409, "the limit counts the Star Shop too");
+  const snack = (await mumA.post(`/api/children/${ETHAN}/star-treats`, { name: "Extra snack", cost: 10 })).body.treat;
+  check((await ethan.post(`/api/stars/treats/${snack.id}/ask`)).status === 409, "can't even ask for a treat that would pass the limit");
+  await mumA.put(`/api/children/${ETHAN}/star-rules`, { weeklySpendCap: null });
+  const snackAsk = (await ethan.post(`/api/stars/treats/${snack.id}/ask`)).body.requestId;
+  await mumA.put(`/api/children/${ETHAN}/star-rules`, { weeklySpendCap: 100 });
+  res = await mumA.put(`/api/star-treats/${snackAsk}`, { decision: "approved" });
+  check(res.status === 409 && /weekly limit of 100/.test(res.body.error), "Mum's own limit stops a yes that would pass it");
+  res = await mumA.put(`/api/children/${ETHAN}/star-rules`, { weeklySpendCap: null });
+  check(res.body.rules.weeklySpendCap === null, "Mum takes the limit off (none)");
+  check((await mumA.put(`/api/star-treats/${snackAsk}`, { decision: "denied" })).status === 200, "Mum says not now to the snack");
 
   // ----- Mum's rules (CB69-81 / CB69-83) -----
   res = await mumA.put(`/api/children/${ETHAN}/star-rules`, { cosmetics: false, weeklyCap: 100 });
