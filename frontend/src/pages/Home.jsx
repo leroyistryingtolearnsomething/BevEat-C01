@@ -10,6 +10,9 @@ import KidHomeStars from "../components/KidHomeStars.jsx";
 import TrayButton from "../components/menu/TrayButton.jsx";
 import TransitionLink from "../components/TransitionLink.jsx";
 import { Link, useNavigate } from "react-router-dom";
+import OrderAgainCard from "../components/OrderAgainCard.jsx";
+import FavouritesCard from "../components/FavouritesCard.jsx";
+import SurpriseButton from "../components/SurpriseButton.jsx";
 // Kid Home page: shows the data from GET /api/home
 export default function Home() {
   const { token } = getSession();             // the logged-in kid's token
@@ -91,6 +94,11 @@ export default function Home() {
           </div>
         )}
       </section>
+      {/* dishes I had this week (Xin Sheng), hidden if none */}
+      <SurpriseButton token={token} centre={centreId} />
+      <OrderAgainCard token={token} />
+      <FavouritesCard token={token} />
+      <Link to="/kid/lunch-week" className="kd-week-link">📅 See my lunch week</Link>
             {/* Today's yummiest pics: one card per dish, its most-voted photo */}
       <section className="hk-pics">
         <div className="hk-row-head">

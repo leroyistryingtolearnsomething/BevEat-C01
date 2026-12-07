@@ -17,6 +17,7 @@ import leafOff from "../assets/figma/menu/leaf-18-off.svg";
 import minus from "../assets/figma/menu/minus-20.svg";
 import plus from "../assets/figma/menu/plus-20.svg";
 import "./kidMenu.css";
+import FavouriteButton from "../components/FavouriteButton.jsx"; // Xin Sheng: save to my favourites
 
 // pair with the tapped card's photo, name and price (DISH_MORPH in TransitionLink)
 const PHOTO_MORPH = { viewTransitionName: "dish-photo" };
@@ -158,6 +159,7 @@ function DishDetail({ dish, canSpend, token, pending = false }) {
           </span>
         </div>
         {tooMuch && <span className="km-note km-note--muted km-note--self">Not enough money today</span>}
+        <FavouriteButton itemId={dish.id} />
         {/* Mum's changes from her Ask Mum yes (Leslie, CB69-74): the stall gets these on the ticket */}
         {dish.askMumChanges && dish.askMumChanges.length > 0 && (
           <p className="km-mumasks">

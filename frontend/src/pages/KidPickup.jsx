@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getOrderQueue, markOrderReceived } from "../api.js";
 import { getSession } from "../session.js";
 import BackButton from "../components/BackButton.jsx";
+import RateLunch from "../components/RateLunch.jsx";
 import { StageSteps, timeLeft, useNow } from "../components/OrderStatus.jsx";
 import "./kidMenu.css";
 
@@ -97,6 +98,7 @@ export default function KidPickup() {
         <section className="pickup__card">
           <p className="pickup__title">All done! 😋</p>
           <p>You already collected this order.</p>
+          <RateLunch token={token} orderId={orderId} />
           <Link to="/kid/home" className="km-big km-big--sun">Back home</Link>
         </section>
       )}
