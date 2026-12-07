@@ -6,6 +6,7 @@ import KidTabs from "../components/KidTabs.jsx";
 import KidAvatarMenu from "../components/KidAvatarMenu.jsx";
 import DishCard from "../components/menu/DishCard.jsx";
 import MyOrdersCard from "../components/MyOrdersCard.jsx";
+import KidHomeStars from "../components/KidHomeStars.jsx";
 import TrayButton from "../components/menu/TrayButton.jsx";
 import TransitionLink from "../components/TransitionLink.jsx";
 import { Link, useNavigate } from "react-router-dom";
@@ -58,6 +59,9 @@ export default function Home() {
 
       {/* today's orders + live queue, only shows if there are any */}
       <MyOrdersCard />
+
+      {/* Stars: Bao, balance, level, birthday (Leslie, CB69-76 / 77 / 80) */}
+      <KidHomeStars token={token} name={child.name} />
 
       {/* Money card: what's left today, and the meter */}
       <section className="hk-money">

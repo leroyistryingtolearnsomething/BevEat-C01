@@ -211,6 +211,7 @@ export const setFoodRules = (token, childId, rules) =>
 
 // Stars rewards (Leslie, CB69-76..84). Kid side:
 export const getMyStars = (token) => request("/stars/me", { token });
+export const getStarsCard = (token) => request("/stars/card", { token }); // kid Home card, doesn't save stars
 export const getStarShop = (token) => request("/stars/shop", { token });
 export const buyStarItem = (token, key) => request(`/stars/shop/${encodeURIComponent(key)}`, { method: "POST", token });
 export const wearStarItem = (token, slot, key) => request("/stars/avatar", { method: "PUT", body: { slot, key }, token });
